@@ -112,3 +112,7 @@ if(!db.some(e=>e.id==='ID: 00909090')){db.push({id:'ID: 00909090',name:'Asha Mon
 setInterval(()=>{document.querySelectorAll('article.card').forEach(c=>{if(c.textContent.includes('ID: 00909090')){const img=c.querySelector('img.barcode');if(img&&img.title!=='https://is.gd/oJZofg'){img.title='https://is.gd/oJZofg';img.dataset.fixed='1';img.src='https://bwipjs-api.metafloor.com/?bcid=code128&scale=3&height=16&text='+encodeURIComponent('https://is.gd/oJZofg');}}});},500);
 if(location.hash.startsWith('#/e/')||location.hash.startsWith('#/employee/'))secureRoute();else if(location.hash==='#/admin')home();
 </script>
+<script>
+/* Show Asha Moni's short link under her barcode instead of the long profile URL. */
+setInterval(()=>{document.querySelectorAll('article.card').forEach(c=>{if(c.textContent.includes('ID: 00909090')){c.querySelectorAll('a').forEach(a=>{if(a.textContent.includes('devdharofficial-source.github.io')){a.textContent='https://is.gd/oJZofg';a.href='https://is.gd/oJZofg';}});}});},500);
+</script>
