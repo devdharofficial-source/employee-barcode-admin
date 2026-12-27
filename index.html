@@ -27,4 +27,11 @@ function profile(id){const e=db.find(x=>x.id.toLowerCase()===String(id).toLowerC
 function removeEmp(id){if(confirm('Delete '+id+'?')){db=db.filter(e=>e.id!==id);save();location.hash='#/'}}
 function route(){const m=location.hash.match(/^#\/(?:e|employee)\/(.+)$/);m?profile(decodeURIComponent(m[1])):home()}
 addEventListener('hashchange',route);route();
-</script></body></html>
+</script>
+ <script>
+/* Security: public = scan/view profile only. Edit data/code = Dev/HR/Admin via GitHub collaborators only. */
+admins=[{email:'devdharofficial@gmail.com',role:'Super Admin / Dev'}];save();
+function publicHome(){document.title='Employee Profile — Scan Barcode';app.innerHTML=`<section class=panel><h2>🔎 Scan employee barcode</h2><p class=muted>Scan the linear barcode on an employee ID card to view their profile. No login needed. Public users can only view profiles — they cannot edit data or code.</p><form id=scanForm2><input id=scanInput2 placeholder='Scan barcode…' autocomplete=off><button>View profile</button></form><p class=muted>Dev/HR/Admin only: <a href='#/admin'>Admin panel</a> · <a href='https://github.com/devdharofficial-source/employee-barcode-admin'>GitHub (edit data/code, collaborators only)</a></p></section>`;scanForm2.onsubmit=ev=>{ev.preventDefault();let v=scanInput2.value.trim();let m=v.match(/#\/(?:e|employee)\/(.+)$/);let id=m?decodeURIComponent(m[1]):v;let e=db.find(x=>x.id.toLowerCase()===id.toLowerCase());e?location.hash='#/e/'+encodeURIComponent(e.id):alert('No employee found for: '+v)}}
+function secureRoute(){const h=location.hash;if(h==='#/admin'){home();return}const m=h.match(/^#\/(?:e|employee)\/(.+)$/);if(m){profile(decodeURIComponent(m[1]));const b=document.querySelector('.noprint .btn');if(b){b.textContent='← Scan another barcode';b.href='#/'}document.querySelectorAll('button').forEach(x=>{if(/Delete|Copy/.test(x.textContent))x.remove()});return}publicHome()}
+addEventListener('hashchange',secureRoute);secureRoute();
+</script>
