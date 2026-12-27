@@ -89,3 +89,7 @@ function applyPhotos(){document.querySelectorAll('.avatar').forEach(av=>{let id=
 function adminPhotoTick(){cleanPublicProfile();addDownloadButtons();enhancePhotoForms();applyPhotos()}
 setInterval(adminPhotoTick,400);adminPhotoTick();
 </script>
+<script>
+/* Ensure profile picture field on Add employee form. */
+setInterval(()=>{const f=document.getElementById('add');if(!f||f.querySelector('.photo-field'))return;const d=document.createElement('div');d.className='photo-field';d.innerHTML='<label>Profile picture<input type=file accept="image/*"></label><img class=photo-preview alt="Profile picture preview" style="display:none">';f.appendChild(d);let picked='';d.querySelector('input').onchange=e=>readPhoto(e.target.files[0],u=>{picked=u;const p=d.querySelector('img');p.src=u;p.style.display='block'});f.addEventListener('submit',()=>setTimeout(()=>{if(picked&&db.length){const emp=db[db.length-1];emp.photo=picked;save();profile(emp.id)}},80))},500);
+</script>
