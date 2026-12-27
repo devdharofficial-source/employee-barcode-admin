@@ -50,3 +50,11 @@ setInterval(refix,500);refix();
 function sizeBarcodes(){document.querySelectorAll('img.barcode').forEach(img=>{img.style.width='72mm';img.style.maxWidth='88%';img.style.height='auto';img.style.padding='6px 8px'})}
 setInterval(sizeBarcodes,500);sizeBarcodes();
 </script>
+<script>
+/* Admin: delete employee/card. Tombstones stop deleted sample employees reappearing on reload. */
+const DKEY='employee-deleted-ids-v1';let deletedIds=[];try{deletedIds=JSON.parse(localStorage.getItem(DKEY))||[]}catch(e){}
+if(deletedIds.length){db=db.filter(e=>!deletedIds.includes(e.id));save()}
+function deleteEmployee(id,name){if(!confirm('Delete employee/card for '+name+' ('+id+')? This removes the employee and their ID card from admin.'))return;if(!deletedIds.includes(id))deletedIds.push(id);localStorage.setItem(DKEY,JSON.stringify(deletedIds));db=db.filter(e=>e.id!==id);save();home();alert('Deleted '+name+' ('+id+')')}
+function addDeleteButtons(){if(location.hash!=='#/admin')return;document.querySelectorAll('article.card').forEach(cardEl=>{if(cardEl.querySelector('.delete-employee'))return;const link=cardEl.querySelector('a[href^="#/e/"]');if(!link)return;const id=decodeURIComponent(link.getAttribute('href').slice(4));const name=(cardEl.querySelector('h2')||{}).textContent||id;const b=document.createElement('button');b.type='button';b.className='delete-employee';b.textContent='🗑 Delete employee/card';b.style.cssText='background:#b00020;color:#fff';b.onclick=()=>deleteEmployee(id,name);link.after(b)})}
+setInterval(addDeleteButtons,500);addDeleteButtons();
+</script>
