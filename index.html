@@ -45,3 +45,8 @@ new MutationObserver(()=>fixBarcodes()).observe(document.body,{childList:true,su
 function refix(){document.querySelectorAll('img.barcode').forEach(img=>{let p='';try{p=new URL(img.src).searchParams.get('text')||''}catch(e){}const m=p.match(/EMP-\d+/)||(img.title||'').match(/EMP-\d+/);if(!m||!SHORT[m[0]]||p===SHORT[m[0]])return;const payload=SHORT[m[0]];img.src='https://bwipjs-api.metafloor.com/?bcid=code128&scale=4&height=22&includetext=true&text='+encodeURIComponent(payload);img.title='Scan with a barcode scanner app / Google Lens: '+payload;const n=img.nextElementSibling;if(n&&n.classList.contains('scan-note'))n.innerHTML='Scan barcode → opens profile directly<br><a href="'+payload+'">'+payload+'</a>'})}
 setInterval(refix,500);refix();
 </script>
+<script>
+/* ID-card barcode size: compact ~72mm wide, scannable, not huge. */
+function sizeBarcodes(){document.querySelectorAll('img.barcode').forEach(img=>{img.style.width='72mm';img.style.maxWidth='88%';img.style.height='auto';img.style.padding='6px 8px'})}
+setInterval(sizeBarcodes,500);sizeBarcodes();
+</script>
