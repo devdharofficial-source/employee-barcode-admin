@@ -129,3 +129,10 @@ function ebaCards(){if(location.hash!=='#/admin')return;document.querySelectorAl
 function ebaProfile(){var m=location.hash.match(/^#\/(?:e|employee)\/([^?]+)\?d=(.+)$/);if(!m)return;try{var e=JSON.parse(decodeURIComponent(m[2]));if(e&&e.id&&e.name){if(!db.some(function(x){return x.id===e.id})){db.push(e);save();}history.replaceState(null,'','#/e/'+encodeURIComponent(e.id));secureRoute();}}catch(err){}}
 setInterval(function(){ebaEnsure();ebaCards();},800);ebaEnsure();ebaProfile();addEventListener('hashchange',function(){setTimeout(ebaProfile,60)});
 </script>
+<script>
+/* Keep existing manual short links (e.g. Asha Moni oJZofg); only auto-create for new employees, and refresh the auto link when their data is edited. */
+SHORT['ID: 00909090']='https://is.gd/oJZofg';
+db.forEach(function(e){if(e.id==='ID: 00909090')e.short='https://is.gd/oJZofg';});
+function ebaEnsure(){var changed=false;db.forEach(function(e){if(SHORT[e.id]&&!e.short){e.short=SHORT[e.id];changed=true;return;}var d=encodeURIComponent(JSON.stringify(ebaData(e)));var alias='eba'+ebaHash(e.id+'|'+d);var short='https://is.gd/'+alias;if(e.short===short){SHORT[e.id]=short;return;}if(e.short&&e.short.indexOf('is.gd/eba')<0){SHORT[e.id]=e.short;return;}var target=location.origin+location.pathname+'#/e/'+encodeURIComponent(e.id)+'?d='+d;e.short=short;SHORT[e.id]=short;changed=true;var img=new Image();img.src='https://is.gd/create.php?format=simple&shorturl='+alias+'&url='+encodeURIComponent(target);});if(changed)save();}
+ebaEnsure();
+</script>
