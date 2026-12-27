@@ -271,3 +271,32 @@ window.addEventListener('hashchange',schedule);
 enhance();
 })();
 </script>
+
+<style>body.public-profile img.barcode{display:block!important;width:54mm!important;max-width:92%!important;height:15mm!important}</style>
+<script>
+/* Profile barcode: old CSS hid img.barcode on public profiles, leaving a blank gap under
+   'Employee barcode'. Show it once at the same fixed 54x15mm, printed link unchanged. */
+(function(){
+'use strict';
+var PRINTED={'01092600001':'https://is.gd/ebakgzrfr','01092600002':'https://is.gd/ebaecl77s','01092600003':'https://is.gd/eba1al4i3p','01092600004':'https://is.gd/ebambv0ib','01092600005':'https://is.gd/eba1gwifyb','01092600006':'https://is.gd/ebafeyx56','01092600007':'https://is.gd/eba1e7nmgw','01092600008':'https://is.gd/ebagphky4','01092600009':'https://is.gd/eba1ce1jq1','01092600010':'https://is.gd/eba1p6xovs','01092600011':'https://is.gd/eba1lc2xoz','01092600012':'https://is.gd/eba1ske504','01092600013':'https://is.gd/ebajhaq95'};
+var scheduled=false;
+function fix(){
+if(!/^#\/(e|employee)\//.test(location.hash))return;
+var sec=document.querySelector('section.idcard,section.card');if(!sec||typeof db==='undefined')return;
+var t=sec.textContent||'';var e=db.find(function(x){return t.indexOf(x.id)>=0});if(!e)return;
+var link=PRINTED[e.id]||e.printedBarcode||e.short||profileUrl(e.id);
+var img=sec.querySelector('img.barcode');
+if(!img){img=document.createElement('img');img.className='barcode';img.alt='Linear Code 128 barcode';var h=sec.querySelector('h3');if(h&&h.nextSibling)sec.insertBefore(img,h.nextSibling);else sec.appendChild(img)}
+img.dataset.fixed='1';
+if(img.dataset.ebaLink!==link&&window.JsBarcode){var c=document.createElement('canvas');try{JsBarcode(c,link,{format:'CODE128',lineColor:'#000000',background:'#ffffff',width:2,height:56,displayValue:false,margin:6});img.src=c.toDataURL('image/png');img.dataset.ebaLink=link}catch(err){}}
+img.title='Scan with a barcode scanner app / Google Lens: '+link;
+if(img.style.cssText.indexOf('54mm')<0)img.style.cssText='width:54mm;max-width:92%;height:15mm;object-fit:fill;background:#fff;padding:2mm;box-sizing:border-box;display:block;margin:8px auto;image-rendering:pixelated';
+sec.querySelectorAll('p.muted').forEach(function(p){if(p.textContent.indexOf('Public profile link')>=0&&p.style.display!=='none')p.style.display='none'});
+var av=sec.querySelector('.avatar');if(av&&e.photo&&!av.querySelector('img'))av.innerHTML='<img src="'+e.photo+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
+}
+function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(function(){scheduled=false;fix()})}
+new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('hashchange',schedule);
+fix();
+})();
+</script>
