@@ -168,3 +168,8 @@ function ebaPhotoTick(){var changed=false;db.forEach(function(e){if(e.photo){if(
 setInterval(ebaPhotoTick,600);ebaPhotoTick();ebaProfile();addEventListener('hashchange',function(){setTimeout(ebaProfile,60)});
 if(location.hash.startsWith('#/e/')||location.hash.startsWith('#/employee/'))secureRoute();else if(location.hash==='#/admin')home();
 </script>
+<script>
+/* Keep the admin note accurate: ebaCards() rewrote the old 'photo stays on this device' text every 800ms. */
+function ebaCards(){if(location.hash!=='#/admin')return;document.querySelectorAll('article.card').forEach(function(c){db.forEach(function(e){if(c.textContent.indexOf(e.id)>=0&&SHORT[e.id]){var img=c.querySelector('img[alt^="Linear barcode"]');if(img&&img.title!==SHORT[e.id]){img.src='https://barcodeapi.org/api/code128/'+encodeURIComponent(SHORT[e.id]);img.title=SHORT[e.id];}c.querySelectorAll('a').forEach(function(a){if(a.href.indexOf('is.gd')>=0&&a.textContent.indexOf('is.gd')>=0){a.href=SHORT[e.id];a.textContent=SHORT[e.id];}});}});});document.querySelectorAll('p.muted').forEach(function(p){if(p.textContent.indexOf('New employees')===0)p.textContent='New employees and profile pictures are published inside their short barcode link, so scanning works on any phone and shows the picture. After adding/changing a picture, use the new short barcode shown on the card (download/reprint it); an old printed barcode cannot be updated.';});}
+ebaCards();
+</script>
