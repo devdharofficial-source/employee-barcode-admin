@@ -136,3 +136,11 @@ db.forEach(function(e){if(e.id==='ID: 00909090')e.short='https://is.gd/oJZofg';}
 function ebaEnsure(){var changed=false;db.forEach(function(e){if(SHORT[e.id]&&!e.short){e.short=SHORT[e.id];changed=true;return;}var d=encodeURIComponent(JSON.stringify(ebaData(e)));var alias='eba'+ebaHash(e.id+'|'+d);var short='https://is.gd/'+alias;if(e.short===short){SHORT[e.id]=short;return;}if(e.short&&e.short.indexOf('is.gd/eba')<0){SHORT[e.id]=e.short;return;}var target=location.origin+location.pathname+'#/e/'+encodeURIComponent(e.id)+'?d='+d;e.short=short;SHORT[e.id]=short;changed=true;var img=new Image();img.src='https://is.gd/create.php?format=simple&shorturl='+alias+'&url='+encodeURIComponent(target);});if(changed)save();}
 ebaEnsure();
 </script>
+<script>
+/* Fix ALL existing employees (incl. Sl-007): short barcode on admin card, profile/ID-card page and print. Publish Sl-007 in the site so it exists on any phone. */
+if(!db.some(function(e){return e.id==='Sl-007'})){db.push({id:'Sl-007',name:'Dev Dhar',role:'Junior Executive',dept:'At AI Department',email:'devdharofficial@gmail.com',phone:'=8801601839969',joined:'2026-12-01',status:'Active',custom:[],short:'https://is.gd/ebamcfw32'});save();}
+SHORT['Sl-007']='https://is.gd/ebamcfw32';
+function ebaAllShort(){ebaEnsure();ebaCards();var m=location.hash.match(/^#\/(?:e|employee)\/([^?]+)/);if(m){var id=decodeURIComponent(m[1]);var emp=null;db.forEach(function(e){if(e.id===id)emp=e;});var short=SHORT[id]||(emp&&emp.short);if(short){document.querySelectorAll('main img').forEach(function(img){if((img.alt||'').toLowerCase().includes('barcode')&&img.title!==short){img.title=short;img.dataset.fixed='1';img.src='https://bwipjs-api.metafloor.com/?bcid=code128&scale=3&height=16&text='+encodeURIComponent(short);}});document.querySelectorAll('main a').forEach(function(a){if(a.textContent.includes('github.io')){a.textContent=short;a.href=short;}});}}}
+setInterval(ebaAllShort,200);ebaAllShort();
+if(location.hash.startsWith('#/e/')||location.hash.startsWith('#/employee/'))secureRoute();else if(location.hash==='#/admin')home();
+</script>
