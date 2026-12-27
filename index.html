@@ -144,3 +144,14 @@ function ebaAllShort(){ebaEnsure();ebaCards();var m=location.hash.match(/^#\/(?:
 setInterval(ebaAllShort,200);ebaAllShort();
 if(location.hash.startsWith('#/e/')||location.hash.startsWith('#/employee/'))secureRoute();else if(location.hash==='#/admin')home();
 </script>
+<script>
+/* Delete persistence: remember deleted employee IDs (tombstones) so seed/published records (Asha Moni, Dev Dhar Sl-007, etc.) and scanned data-links never resurrect them after refresh. Re-adding the same ID in the form clears its tombstone. */
+var ebaDeleted=[];try{ebaDeleted=JSON.parse(localStorage.getItem('ebaDeleted')||'[]');}catch(err){ebaDeleted=[];}
+function ebaSaveDeleted(){try{localStorage.setItem('ebaDeleted',JSON.stringify(ebaDeleted));}catch(err){}}
+function ebaIsDeleted(id){return ebaDeleted.indexOf(id)>=0;}
+var ebaKnown=db.map(function(e){return e.id;});
+function ebaTombTick(){var ids=db.map(function(e){return e.id;});var changed=false;ebaKnown.forEach(function(id){if(ids.indexOf(id)<0&&!ebaIsDeleted(id)){ebaDeleted.push(id);changed=true;}});if(changed)ebaSaveDeleted();var removed=false;for(var i=db.length-1;i>=0;i--){if(ebaIsDeleted(db[i].id)){db.splice(i,1);removed=true;}}if(removed){save();if(location.hash==='#/admin')home();else if(location.hash.startsWith('#/e/')||location.hash.startsWith('#/employee/'))secureRoute();}ebaKnown=db.map(function(e){return e.id;});}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('button');if(!b)return;var t=b.textContent||'';if(t.includes('Add employee')||t.includes('Save changes')){var inp=document.querySelector('input[placeholder="Employee ID *"],input[placeholder="Employee ID"],#f input');if(inp&&inp.value){var id=inp.value.trim();var ix=ebaDeleted.indexOf(id);if(ix>=0){ebaDeleted.splice(ix,1);ebaSaveDeleted();}}}});
+function ebaProfile(){var m=location.hash.match(/^#\/(?:e|employee)\/([^?]+)\?d=(.+)$/);if(!m)return;try{var e=JSON.parse(decodeURIComponent(m[2]));if(e&&e.id&&e.name){if(ebaIsDeleted(e.id)){history.replaceState(null,'','#/e/'+encodeURIComponent(e.id));secureRoute();return;}if(!db.some(function(x){return x.id===e.id})){db.push(e);save();}history.replaceState(null,'','#/e/'+encodeURIComponent(e.id));secureRoute();}}catch(err){}}
+setInterval(ebaTombTick,300);ebaTombTick();
+</script>
