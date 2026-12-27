@@ -105,3 +105,10 @@ setInterval(()=>{const f=document.getElementById('add');if(!f||f.querySelector('
 /* Barcode stability: pin size in a stylesheet with !important. The old 72mm timer and the 54mm timer were overwriting each other's inline styles every 400-500ms, making barcodes jump/flicker. Stylesheet !important beats both inline styles, so the rendered size never changes. Long-URL barcodes get a stable class (62mm) instead of inline resizing. */
 (()=>{const st=document.createElement('style');st.textContent='img.barcode{width:54mm!important;height:15mm!important;max-width:100%!important;object-fit:fill!important;image-rendering:pixelated!important;background:#fff!important;padding:1mm 2mm!important;box-sizing:border-box!important;display:block}img.barcode.barcode-long{width:62mm!important}';document.head.appendChild(st);const tag=()=>{document.querySelectorAll('img.barcode').forEach(img=>{const long=(img.title||'').length>70;if(img.classList.contains('barcode-long')!==long)img.classList.toggle('barcode-long',long)})};setInterval(tag,1000);tag()})();
 </script>
+<script>
+/* Publish Asha Moni (ID: 00909090) so her barcode scan works on any phone, with a short link barcode. */
+SHORT['ID: 00909090']='https://is.gd/oJZofg';
+if(!db.some(e=>e.id==='ID: 00909090')){db.push({id:'ID: 00909090',name:'Asha Moni',role:'IT',dept:'IT',email:'ayeshamollik@gmail.com',phone:'01818279721',joined:'2005-01-05',status:'Active',custom:[]});save();}
+setInterval(()=>{document.querySelectorAll('article.card').forEach(c=>{if(c.textContent.includes('ID: 00909090')){const img=c.querySelector('img.barcode');if(img&&img.title!=='https://is.gd/oJZofg'){img.title='https://is.gd/oJZofg';img.dataset.fixed='1';img.src='https://bwipjs-api.metafloor.com/?bcid=code128&scale=3&height=16&text='+encodeURIComponent('https://is.gd/oJZofg');}}});},500);
+if(location.hash.startsWith('#/e/')||location.hash.startsWith('#/employee/'))secureRoute();else if(location.hash==='#/admin')home();
+</script>
