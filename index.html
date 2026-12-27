@@ -65,3 +65,8 @@ function editEmployee(id){const e=db.find(x=>x.id===id);if(!e)return alert('Empl
 function addEditButtons(){if(location.hash!=='#/admin')return;document.querySelectorAll('article.card').forEach(cardEl=>{if(cardEl.querySelector('.edit-employee'))return;const link=cardEl.querySelector('a[href^="#/e/"]');if(!link)return;const id=decodeURIComponent(link.getAttribute('href').slice(4));const b=document.createElement('button');b.type='button';b.className='edit-employee';b.textContent='✏️ Edit / add details';b.onclick=()=>editEmployee(id);link.after(b)})}
 setInterval(addEditButtons,500);addEditButtons();
 </script>
+<script>
+/* Delete confirmation: click Delete, then Confirm delete (no native dialog). */
+let pendingDeleteId=null;
+deleteEmployee=function(id,name){const btn=document.activeElement;if(pendingDeleteId!==id){pendingDeleteId=id;if(btn&&btn.classList.contains('delete-employee'))btn.textContent='⚠️ Confirm delete '+name+'?';setTimeout(()=>{pendingDeleteId=null;document.querySelectorAll('.delete-employee').forEach(b=>b.textContent='🗑 Delete employee/card')},6000);return}pendingDeleteId=null;if(!deletedIds.includes(id))deletedIds.push(id);localStorage.setItem(DKEY,JSON.stringify(deletedIds));db=db.filter(e=>e.id!==id);save();home()};
+</script>
